@@ -1,0 +1,134 @@
+---
+title: "Chapter 3 Solutions"
+output: html_document
+date: "2026-03-23"
+---
+
+```{r setup, include=FALSE}
+# install.packages("dplyr")
+library(dplyr)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r}
+#Problem 3.8.1 a
+# Generate all combinations of numbers 1-100 for two columns
+df <- expand.grid(alpha = 1:101, beta = 1:101)
+df <- df %>%
+  mutate(mean=alpha/(alpha + beta),
+         var = (alpha*beta)/((alpha + beta)^2*(alpha + beta + 1)),
+         cdf_20_60 = pbeta(0.6, alpha, beta) - pbeta(0.2, alpha, beta))
+         
+matching_rows_dplyr <- df %>%
+  filter(mean == .4)
+head(matching_rows_dplyr)
+
+#plot the chosen alpha beta 
+# 1. Define the range of x values (between 0 and 1 for standard beta)
+p <- seq(0, 1, length = 100)
+
+# 2. Calculate the beta density for given shape parameters (e.g., alpha=2, beta=10)
+# 'shape1' and 'shape2' refer to the alpha and beta parameters, respectively
+density_values <- dbeta(p, shape1 = 6, shape2 = 9)
+
+# 3. Create the plot using plot()
+plot(p, density_values, type = 'l', # 'type="l"' creates a line plot
+     xlab = "Quantile", ylab = "Density",
+     main = "Beta Distribution (alpha=2, beta=10)")
+```
+```
+An alpha of 6 and a beta of 9 appears to be appropriate. The mean is centered around 0.4 and the majority of of the distribution isbetween 0.2 and 0.6. 
+```
+```
+A scientist has created a new test for a rare disease. They expect that the test is accurate 80% of the time with a variance of 0.05.
+```
+```{r}
+#Problem 3.8.1 b
+#The mean is 0.8
+# E(x) = alpha/(alpha + beta)=0.8 -> alpha = 0.8*alpha + 0.8*beta -> 0.2*alpha = 0.8*beta -> 1/4alpha = beta
+df <- expand.grid(alpha = 1:100)
+df <- df %>%
+  mutate(beta = 1/4*alpha,
+         mean=alpha/(alpha + beta),
+         mean_diff = abs(0.8 - mean),
+         var = (alpha*beta)/((alpha + beta)^2*(alpha + beta + 1)),
+         var_diff = abs(0.05-var))
+head(df)
+
+matching_rows_dplyr <- df %>%
+  filter(mean == 0.8)
+head(matching_rows_dplyr)
+```
+
+```
+An alpha of 2 and a beta of 0.5 is closest, with a mean of 0.8 and a variance of 0.045.
+```
+
+```
+c. Your Aunt Jo is a successful mushroom hunter. She boasts: “I expect to find enough mushrooms to feed myself and my co-workers at the auto-repair shop 90% of the time, but if I had to give you a likely range it would be between 85% and 100% of the time.”
+```
+
+```
+E(X)=alpha/(alpha + beta)=0.9 -> alpha = 0.9*alpha + 0.9*beta -> 0.1*alpha = 0.9*beta -> (1/9)*alpha = beta
+```
+
+```{r}
+# Generate all combinations of numbers 1-100 for two columns
+df <- expand.grid(alpha = 1:101)
+df <- df %>%
+  mutate(beta = (1/9)*alpha,
+         mean=alpha/(alpha + beta),
+         var = (alpha*beta)/((alpha + beta)^2*(alpha + beta + 1)),
+         cdf_85_100 = pbeta(1, alpha, beta) - pbeta(0.85, alpha, beta))
+head(df)
+
+matching_rows_dplyr <- df %>%
+  filter(mean == 0.9)
+head(matching_rows_dplyr)
+```
+
+```
+alpha=45, beta =5 seems good enough.
+```
+
+```
+Sal (who is a touch hyperbolic) just interviewed for a job, and doesn’t know how to describe their chances of getting an offer. They say, “I couldn’t read my interviewer’s expression! I either really impressed them and they are absolutely going to hire me, or I made a terrible impression and they are burning my resumé as we speak.”
+```
+
+```
+We need a distribution with high variance centered around 0.5 because the person doesn't know. alpha/(alpha + beta)=0.5 -> alpha = 0.5*alpha + 0.5*beta -> 0.5*alpha = 0.5*beta
+```
+
+```{r}
+# Generate all combinations of numbers 1-100 for two columns
+df <- expand.grid(alpha = 1:101)
+df <- df %>%
+  mutate(beta = alpha,
+         mean=alpha/(alpha + beta),
+         var = (alpha*beta)/((alpha + beta)^2*(alpha + beta + 1)))
+head(df)
+```
+
+```
+alpha=1 and beta=1
+```
+
+
+```
+Exercise 3.2 (Tune your Beta prior: Take II) As in Exercise 3.1, tune an appropriate Beta( 
+α,β) prior model for each situation below.
+
+Your friend tells you “I think that I have a 80% chance of getting a full night of sleep tonight, and I am pretty certain.” When pressed further, they put their chances between 70% and 90%.
+A scientist has created a new test for a rare disease. They expect that it’s accurate 90% of the time with a variance of 0.08.
+Max loves to play the video game Animal Crossing. They tell you: “The probability that I play Animal Crossing in the morning is somewhere between 75% and 95%, but most likely around 85%.”
+The bakery in Easthampton, Massachusetts often runs out of croissants on Sundays. Ben guesses that by 10 a.m., there is a 30% chance they have run out, but is pretty unsure about that guess.
+```
+
+```
+The friend if 80% sure, so alpha/(alpha + beta)=0
+```
